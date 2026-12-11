@@ -1,0 +1,187 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>ブロック崩し</title>
+    <style>
+        body{background-color:#f9f9f9;text-align:center;}
+        canvas{background-color:#fff;border:2px solid #333;margin:20px auto;display:block;}
+    </style>
+</head>
+<body>
+    <h1>ガチ勢向け　ルール：改造禁止・バッテリーセーバーOFF・60FPS環境</h1>
+    <canvas id="pad"width="480"height="320"></canvas>
+    <button id="FB">全画面表示</button>
+    <script>
+        console.log("始まってるよ！");
+        const dis=document.getElementById("pad");
+        const henko=dis.getContext("2d");
+        let score=0;
+        let x=0;
+        let y=0;
+        let dx=0;
+        let dy=0;
+        let left=0;
+        let right=0;
+        let blockX=[1];
+        let blockY=[1];
+        const blockhaba=30;
+        const blocktakasa=20;
+        const radius=15;
+        let berx=0;
+        let bery=0;
+        let bersoku=8;
+        let blockumu=[1];
+        let blocksuu=0;
+        let on_gameloop=0;
+        let start=0;
+        let taime=0;
+        const fB = document.getElementById("FB");
+        fB.addEventListener("click",() => {
+            dis.requestFullscreen();
+        })
+        window.addEventListener("keydown",(e) => {
+            if(e.code==="ArrowRight" || e.code==="KeyD"){
+                right=1;
+            }
+            if(e.code==="ArrowLeft" || e.code==="KeyA"){
+                left=1;
+            }
+            if(e.code==="Space"){
+                if(on_gameloop===0){
+                    on_gameloop=1;
+                    score=0;
+                    x=240;
+                    y=250;
+                    dx=5;
+                    dy=-5;
+                    blockX=[5,45,85,125,165,205,245,285,325,365,405,445,5,45,85,125,165,205,245,285,325,365,405,445,5,45,85,125,165,205,245,285,325,365,405,445,5,45,85,125,165,205,245,285,325,365,405,445];
+                    blockY=[20,20,20,20,20,20,20,20,20,20,20,20,50,50,50,50,50,50,50,50,50,50,50,50,80,80,80,80,80,80,80,80,80,80,80,80,110,110,110,110,110,110,110,110,110,110,110,110];
+                    berx=240;
+                    bery=290;
+                    bersoku=dx*2.1;
+                    blockumu=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+                    blocksuu=48;
+                    start=performance.now();
+                    time=performance.now();
+                    gameloop()
+
+                }
+            }
+        })
+        window.addEventListener("keyup",(a) => {
+            if(a.code==="ArrowRight" || a.code==="KeyD"){
+                right=0;
+            }
+            if(a.code==="ArrowLeft" || a.code==="KeyA"){
+                left=0;
+            }
+        })
+        let time=performance.now();
+        function gameloop(){
+            if(performance.now()-time>bersoku*1000){
+                blockn();
+                time=performance.now();
+            }
+            for(let r=0;r<blocksuu;r++){
+                if(blockumu[r]===0){
+                    blocksuu=blocksuu-1;
+                    blockumu.splice(r,1);
+                    blockX.splice(r,1);
+                    blockY.splice(r,1);
+                    r=r-1;
+                    score=score+1;
+                }
+            }
+            henko.clearRect(0,0,dis.width,dis.height);
+            //berx=x-40;
+            if(right===1){
+                berx=berx+bersoku;
+            }
+            if(left===1){
+                berx=berx-bersoku;
+            }
+            if(x+15>berx&&y+15>bery&&x-15<berx+80){
+                    console.log("救済措置1")
+                    dy = -Math.abs(dy);
+            }
+            for(let g=0;g<blocksuu;g++){
+                if(blockumu[g]==1){
+                    henko.fillStyle="#FF5733";
+                    henko.fillRect(blockX[g],blockY[g],blockhaba,blocktakasa);
+                }
+            }
+            henko.fillStyle="#25f315";
+            henko.fillRect(berx,bery,80,20);
+            henko.beginPath();
+            henko.arc(x,y,radius,0,Math.PI*2);
+            henko.fillStyle="#0095ff";
+            henko.fill();
+            henko.closePath();
+            henko.font = "20px sans-serif";
+            henko.fillStyle = "#000000";
+            henko.fillText(`score:${score}`,400,20);
+            taime=((performance.now()-start)/1000).toFixed(2);
+            henko.fillText(`time:${taime}`,20,20);
+            if(y-15<0){
+                console.log("コッチが動いた！");
+                dy = dy*-1
+            }
+            if(x-15<0||x+15>dis.width){
+                dx=dx*-1;
+            }
+            x=x+dx;
+            y=y+dy;
+            for(let i=0;i<blocksuu;i++){
+                if(blockumu[i]===1){
+                    if(x>blockX[i] && x<blockX[i]+blockhaba){
+                        console.log("ここまではいってる");
+                        if(y-15<blockY[i]+blocktakasa && y+15>blockY[i]){
+                            dy=dy*-1;
+                            blockumu.splice(i, 1, 0);
+                        }
+                    }                   
+                    if(y>blockY[i] && y<blockY[i]+blocktakasa){
+                        if(x-15<blockX[i]+blockhaba && x+15>blockX[i]){
+                            dx=dx*-1;
+                            blockumu.splice(i, 1, 0);
+                        }
+                    }
+                }
+            }
+            let blocknokori=blocksuu;
+            for(let n=0;n<blocksuu;n++){
+                if(blockumu[n]===0){
+                    blocknokori=blocknokori-1;
+                }
+            }
+            if(y+15>dis.height||blockY.includes(320)){
+                henko.font="50px sans-serif";
+                henko.fillStyle = "#000000";
+                henko.fillText(`SCORE:${score}`,140,120);
+                henko.fillText(`TIME:${taime}`,127,160);
+                henko.fillText("SpaceKey Restart",40,200);
+                on_gameloop=0;
+            }else{
+                requestAnimationFrame(gameloop);
+            }
+        }
+        function blockn(){
+            for(let e=0;e<blocksuu;e++){
+                blockY.splice(e,1,blockY[e]+30);
+            }
+            for(let q=0;q<12;q++){
+                blockumu.unshift(1);
+                blockX.unshift((q*40)+5);
+                blockY.unshift(20);
+            }
+            blocksuu=blocksuu+12;
+        }
+        henko.font="50px sans-serif";
+        henko.fillStyle = "#000000";
+        henko.fillText("SpaceKey Start",60,160);
+    </script>
+</body>
+</html>
